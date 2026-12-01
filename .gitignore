@@ -1,0 +1,11 @@
+# Mnemos · © 2026 Silverlight DevTech. All rights reserved.
+dist/
+.cert/
+.claude/
+node_modules/
+# Throwaway browser profiles from the headless tests
+.test-profile*/
+mnemos-test-*/
+*.log
+.DS_Store
+Thumbs.db

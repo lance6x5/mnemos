@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Mnemos · © 2026 Silverlight DevTech. All rights reserved. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5C56E0"/>
+      <stop offset="1" stop-color="#3B35B8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112.6" fill="url(#g)"/>
+  <rect x="158.7" y="112.6" width="235.5" height="204.8" rx="30.7" fill="#FFFFFF" fill-opacity="0.45"/>
+  <rect x="117.8" y="174.1" width="235.5" height="225.3" rx="30.7" fill="#FFFFFF"/>
+  <rect x="158.7" y="240.6" width="153.6" height="25.6" rx="12.8" fill="#3B35B8"/>
+  <rect x="158.7" y="297" width="107.5" height="25.6" rx="12.8" fill="#9A96E8"/>
+</svg>

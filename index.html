@@ -1,0 +1,377 @@
+<!doctype html>
+<!-- Mnemos · © 2026 Silverlight DevTech. All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F6FB" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121220" media="(prefers-color-scheme: dark)">
+  <!-- Nothing at runtime leaves this device: no third-party origins at all. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Mnemos: private spaced-repetition flashcards that stay on your device.">
+  <meta name="author" content="Silverlight DevTech">
+  <meta name="copyright" content="© 2026 Silverlight DevTech. All rights reserved.">
+  <title>Mnemos: flashcards</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="src/ui/styles.css">
+  <script type="module" src="src/app/main.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Shown only if src/app/main.js never runs, e.g. when index.html is opened
+     straight from the folder (file://), where browsers block module scripts. -->
+<div class="boot-error" id="boot-error" role="alert">
+  <p><strong>Mnemos didn't load.</strong></p>
+  <p>Open it online at <code>https://lance6x5.github.io/mnemos/</code>, or run it locally: double-click
+    <code>start.cmd</code> in the project folder, or run <code>node scripts/serve.mjs</code> and open
+    <code>http://localhost:5186/</code>.</p>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#/decks" aria-label="Mnemos, home">
+    <img src="icons/icon.svg" alt="" width="32" height="32">
+    <span>Mnemos</span>
+  </a>
+  <nav aria-label="Main">
+    <ul class="nav">
+      <li><a href="#/decks" data-nav="decks">Decks</a></li>
+      <li><a href="#/progress" data-nav="progress">Progress</a></li>
+      <li><a href="#/data" data-nav="data">Import &amp; backup</a></li>
+      <li><a href="#/help" data-nav="help">Help</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- Decks -->
+  <section class="view" id="view-decks" aria-labelledby="decks-title" hidden>
+    <div class="view-head">
+      <h1 id="decks-title" tabindex="-1">Your decks</h1>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-study-all">Study all</button>
+        <button type="button" class="btn primary" id="btn-new-deck">New deck</button>
+      </div>
+    </div>
+    <div class="nudge" id="backup-nudge" hidden>
+      <p><strong>Your decks are stored only in this browser.</strong> Clearing this site's data, or the browser's
+        history with "site data" ticked, deletes them. Download a backup now and then to keep them safe.</p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btn-nudge-backup">Download backup</button>
+        <button type="button" class="btn" id="btn-nudge-later">Remind me later</button>
+      </div>
+    </div>
+    <div class="field search">
+      <label for="search">Search all cards</label>
+      <input id="search" type="search" autocomplete="off" placeholder="Words, or tag:name">
+    </div>
+    <div id="search-results" aria-live="polite"></div>
+    <ul class="deck-list" id="deck-list"></ul>
+    <div class="empty" id="decks-empty" hidden>
+      <h2>No decks yet</h2>
+      <p>Create a deck and add your own cards, import a CSV file, or start with a sample deck.</p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btn-empty-new">Create a deck</button>
+        <a class="btn" href="#/data">Import or add samples</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- One deck -->
+  <section class="view" id="view-deck" aria-labelledby="deck-title" hidden>
+    <p class="crumb"><a href="#/decks">← All decks</a></p>
+    <div class="view-head">
+      <h1 id="deck-title" tabindex="-1">Deck</h1>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btn-deck-study">Study now</button>
+        <button type="button" class="btn" id="btn-add-card">Add card</button>
+      </div>
+    </div>
+    <p class="deck-summary" id="deck-summary"></p>
+    <div class="toolbar">
+      <div class="field">
+        <label for="deck-filter">Filter cards</label>
+        <input id="deck-filter" type="search" autocomplete="off" placeholder="Words, or tag:name">
+      </div>
+      <div class="field">
+        <label for="deck-tag">Tag</label>
+        <select id="deck-tag"></select>
+      </div>
+      <div class="actions end">
+        <button type="button" class="btn" id="btn-deck-export">Export CSV</button>
+        <button type="button" class="btn" id="btn-deck-settings">Deck settings</button>
+        <button type="button" class="btn danger" id="btn-deck-delete">Delete deck</button>
+      </div>
+    </div>
+    <p class="muted" id="deck-count" aria-live="polite"></p>
+    <ul class="note-list" id="note-list"></ul>
+  </section>
+
+  <!-- Study -->
+  <section class="view" id="view-study" aria-labelledby="study-title" hidden>
+    <div class="view-head">
+      <h1 id="study-title" tabindex="-1">Study</h1>
+      <p class="counts" id="study-counts" aria-live="polite"></p>
+    </div>
+    <div id="study-card-area">
+      <article class="study-card" id="study-card" aria-live="polite">
+        <div class="face front" id="study-front"></div>
+        <hr id="study-divider" hidden>
+        <div class="face back" id="study-back" hidden></div>
+      </article>
+      <div class="study-controls">
+        <button type="button" class="btn primary wide" id="btn-show" aria-keyshortcuts="Space">Show answer <kbd>Space</kbd></button>
+        <div class="grades" id="grades" role="group" aria-label="How well did you remember?" hidden>
+          <button type="button" class="btn grade again" data-grade="1" aria-keyshortcuts="1"><span>Again</span><small></small><kbd>1</kbd></button>
+          <button type="button" class="btn grade hard" data-grade="2" aria-keyshortcuts="2"><span>Hard</span><small></small><kbd>2</kbd></button>
+          <button type="button" class="btn grade good" data-grade="3" aria-keyshortcuts="3 Space"><span>Good</span><small></small><kbd>3</kbd></button>
+          <button type="button" class="btn grade easy" data-grade="4" aria-keyshortcuts="4"><span>Easy</span><small></small><kbd>4</kbd></button>
+        </div>
+        <button type="button" class="btn ghost" id="btn-end-session">End session</button>
+      </div>
+    </div>
+    <div class="summary" id="study-summary" hidden>
+      <h2 id="summary-title" tabindex="-1">Session complete</h2>
+      <dl class="tiles" id="summary-tiles"></dl>
+      <p id="summary-note"></p>
+      <div class="actions">
+        <a class="btn primary" href="#/decks" id="btn-summary-done">Back to decks</a>
+        <a class="btn" href="#/progress">See progress</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Progress -->
+  <section class="view" id="view-progress" aria-labelledby="progress-title" hidden>
+    <h1 id="progress-title" tabindex="-1">Progress</h1>
+    <dl class="tiles" id="progress-tiles"></dl>
+    <figure class="chart-card">
+      <figcaption>
+        <h2>Retention, last 30 days</h2>
+        <p class="muted" id="chart-caption"></p>
+      </figcaption>
+      <div id="retention-chart"></div>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="table-wrap" id="retention-table"></div>
+      </details>
+    </figure>
+    <h2>By deck</h2>
+    <div class="table-wrap" id="deck-table"></div>
+  </section>
+
+  <!-- Import, export and backup -->
+  <section class="view" id="view-data" aria-labelledby="data-title" hidden>
+    <h1 id="data-title" tabindex="-1">Import &amp; backup</h1>
+
+    <section class="panel" aria-labelledby="storage-title">
+      <h2 id="storage-title">Where your cards are kept</h2>
+      <p>Your decks, cards and review history are stored <strong>only in this browser on this device</strong>.
+        Nothing is uploaded, and there's no account. That also means <strong>clearing this site's data in the browser
+        deletes your decks</strong>, and they don't move to another browser or device on their own.
+        Download a backup now and then, and restore it to move or recover your cards.</p>
+      <p class="muted" id="storage-status"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btn-backup">Download backup (JSON)</button>
+        <label class="btn file-btn" for="restore-file">Restore from backup…</label>
+        <input class="visually-hidden" type="file" id="restore-file" accept=".json,application/json">
+        <button type="button" class="btn" id="btn-persist">Ask the browser to keep my data</button>
+      </div>
+      <p class="muted" id="last-backup"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="import-title">
+      <h2 id="import-title">Import cards from CSV or TSV</h2>
+      <p>One card per row: <code>front,back</code> and optionally <code>tags</code> (separated by spaces).
+        A header row <code>front,back,tags</code> is skipped. Quoted fields may contain commas and line breaks.
+        A front with <code>{{c1::…}}</code> becomes a cloze card.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="import-file">Choose a file</label>
+          <input type="file" id="import-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
+        </div>
+        <div class="field">
+          <label for="import-delimiter">Columns separated by</label>
+          <select id="import-delimiter">
+            <option value="auto">Detect automatically</option>
+            <option value=",">Commas</option>
+            <option value="&#9;">Tabs</option>
+            <option value=";">Semicolons</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="import-text">Or paste the text</label>
+        <textarea id="import-text" rows="5" spellcheck="false" placeholder="hola,hello,spanish&#10;gracias,thank you,spanish"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="import-deck">Add to deck</label>
+          <select id="import-deck"></select>
+        </div>
+        <div class="field" id="import-new-name-field">
+          <label for="import-new-name">New deck name</label>
+          <input id="import-new-name" type="text" autocomplete="off" value="Imported cards">
+        </div>
+      </div>
+      <div id="import-preview" aria-live="polite"></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btn-import" disabled>Import</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="export-title">
+      <h2 id="export-title">Export a deck</h2>
+      <p>A CSV file opens in any spreadsheet and imports back into Mnemos. It has the cards' text and tags, not their schedules;
+        use a backup for everything.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="export-deck">Deck</label>
+          <select id="export-deck"></select>
+        </div>
+        <div class="actions bottom">
+          <button type="button" class="btn" id="btn-export">Export CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="samples-title">
+      <h2 id="samples-title">Sample decks</h2>
+      <ul class="sample-list" id="sample-list"></ul>
+    </section>
+
+    <section class="panel danger-zone" aria-labelledby="erase-title">
+      <h2 id="erase-title">Delete everything</h2>
+      <p>Removes every deck, card and review from this browser. Download a backup first if you might want them back.</p>
+      <button type="button" class="btn danger" id="btn-erase">Delete all decks…</button>
+    </section>
+  </section>
+
+  <!-- Help -->
+  <section class="view prose" id="view-help" aria-labelledby="help-title" hidden>
+    <h1 id="help-title" tabindex="-1">Help</h1>
+    <h2>Studying</h2>
+    <p>Each card shows its question. Try to recall the answer, then show it and say how well you remembered.
+      Cards you find easy come back after longer and longer gaps; cards you forget come back soon.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Keyboard shortcuts while studying</caption>
+        <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Space</kbd></td><td>Show the answer; once it's shown, answer Good</td></tr>
+          <tr><td><kbd>1</kbd></td><td>Again: I forgot</td></tr>
+          <tr><td><kbd>2</kbd></td><td>Hard: I remembered, with effort</td></tr>
+          <tr><td><kbd>3</kbd></td><td>Good: I remembered</td></tr>
+          <tr><td><kbd>4</kbd></td><td>Easy: too easy, show it much later</td></tr>
+          <tr><td><kbd>Tab</kbd>, <kbd>Enter</kbd></td><td>Move between and press buttons anywhere in the app</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>How the schedule works</h2>
+    <p>Mnemos uses <strong>SM-2</strong>, the classic spaced-repetition algorithm, with short learning steps:</p>
+    <ul>
+      <li>A new card is shown again after 1 minute, then 10 minutes. After that, <em>Good</em> sends it to tomorrow, and <em>Easy</em> straight to 4 days from now.</li>
+      <li>After that, <em>Good</em> multiplies the gap by the card's ease (2.5 to start). <em>Hard</em> multiplies it by 1.2 and lowers the ease; <em>Easy</em> stretches it further and raises the ease.</li>
+      <li><em>Again</em> on a known card halves its gap, lowers its ease, and shows it again in 10 minutes.</li>
+      <li>Each deck introduces at most a set number of new cards a day (20 unless you change it in Deck settings).</li>
+    </ul>
+    <h2>Writing cards</h2>
+    <ul>
+      <li><code>**bold**</code> for <strong>bold</strong>, <code>*italics*</code> for <em>italics</em>, and backticks for <code>code</code>. Line breaks are kept.</li>
+      <li>Cloze cards hide parts of a sentence: <code>{{c1::Paris}} is the capital of {{c2::France}}</code> makes two cards.
+        Add a hint after a second <code>::</code>, like <code>{{c1::Paris::city}}</code>.</li>
+      <li>Tags are words separated by spaces. Search with <code>tag:spanish</code>.</li>
+    </ul>
+    <h2>Privacy</h2>
+    <p>Mnemos runs entirely in your browser and makes no network requests: no accounts, analytics or ads.
+      Your cards stay in this browser's storage on this device. After the first visit it also works offline,
+      and you can install it from the browser's menu.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>© 2026 Silverlight DevTech. All rights reserved. · Mnemos <span id="app-version"></span> · Your cards stay on this device.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Dialogs -->
+<dialog id="dlg-deck" aria-labelledby="dlg-deck-title">
+  <form method="dialog" id="form-deck" novalidate>
+    <h2 id="dlg-deck-title">New deck</h2>
+    <div class="field">
+      <label for="deck-name">Name</label>
+      <input id="deck-name" type="text" autocomplete="off" required maxlength="120">
+    </div>
+    <div class="field">
+      <label for="deck-new-per-day">New cards a day</label>
+      <input id="deck-new-per-day" type="number" min="0" max="9999" step="1" inputmode="numeric" aria-describedby="deck-new-help">
+      <p class="hint" id="deck-new-help">How many unseen cards to introduce each day.</p>
+    </div>
+    <p class="error" id="deck-error" role="alert"></p>
+    <div class="actions end">
+      <button type="button" class="btn" value="cancel" data-close>Cancel</button>
+      <button type="submit" class="btn primary" id="btn-deck-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-card" aria-labelledby="dlg-card-title" class="wide">
+  <form method="dialog" id="form-card" novalidate>
+    <h2 id="dlg-card-title">Add card</h2>
+    <div class="grid-2">
+      <div class="field">
+        <label for="card-deck">Deck</label>
+        <select id="card-deck"></select>
+      </div>
+      <fieldset class="field segmented">
+        <legend>Type</legend>
+        <label><input type="radio" name="card-type" value="basic" id="card-type-basic" checked> Basic</label>
+        <label><input type="radio" name="card-type" value="cloze" id="card-type-cloze"> Cloze</label>
+      </fieldset>
+    </div>
+    <div class="field">
+      <label for="card-front" id="card-front-label">Front</label>
+      <textarea id="card-front" rows="3" aria-describedby="card-format-help"></textarea>
+    </div>
+    <div class="field">
+      <label for="card-back" id="card-back-label">Back</label>
+      <textarea id="card-back" rows="3" aria-describedby="card-format-help"></textarea>
+    </div>
+    <p class="hint" id="card-format-help">**bold**, *italics*, `code`. Cloze: {{c1::answer}} or {{c1::answer::hint}}.</p>
+    <div class="field">
+      <label for="card-tags">Tags</label>
+      <input id="card-tags" type="text" autocomplete="off" placeholder="Separated by spaces">
+    </div>
+    <div class="preview" aria-label="Preview">
+      <p class="preview-label">Preview</p>
+      <div class="face front" id="card-preview-front"></div>
+      <hr>
+      <div class="face back" id="card-preview-back"></div>
+    </div>
+    <p class="error" id="card-error" role="alert"></p>
+    <div class="actions end">
+      <button type="button" class="btn" value="cancel" data-close>Cancel</button>
+      <button type="button" class="btn" id="btn-card-save-next">Save and add another</button>
+      <button type="submit" class="btn primary" id="btn-card-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-confirm" aria-labelledby="dlg-confirm-title" aria-describedby="dlg-confirm-text">
+  <form method="dialog">
+    <h2 id="dlg-confirm-title">Are you sure?</h2>
+    <p id="dlg-confirm-text"></p>
+    <div class="actions end">
+      <button type="submit" class="btn" value="cancel" id="btn-confirm-cancel">Cancel</button>
+      <button type="submit" class="btn danger" value="ok" id="btn-confirm-ok">Delete</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
