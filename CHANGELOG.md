@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-11-30
+- Published online at https://lance6x5.github.io/mnemos/ (GitHub Pages), as well as running from this folder.
+- The source is kept on GitHub and synced automatically after every change.
+
 ## 0.1.0 — 2026-11-30
 - First version: decks and cards with **bold**, *italics*, `code` and line breaks, cloze cards (`{{c1::…}}` makes one card per number), tags and search.
 - Study with SM-2 spaced repetition: Again, Hard, Good and Easy, keyboard shortcuts (Space to show the answer, 1 to 4 to answer), a daily new-card limit per deck, due counts and a session summary.

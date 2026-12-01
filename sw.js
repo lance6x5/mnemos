@@ -5,7 +5,7 @@
 // VERSION must equal package.json's version (a unit test checks). Bump it
 // whenever the app's files change, so browsers pick up the new copy.
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const CACHE = `mnemos-${VERSION}`;
 const ASSETS = [
   "./",
